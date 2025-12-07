@@ -1,29 +1,73 @@
 <!DOCTYPE html>
 <html lang="fa">
 <head>
-  <meta charset="UTF-8">
-  <title>Mini App Mafia</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mafia Lobby</title>
+
+    <!-- Telegram Mini App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            direction: rtl;
+            text-align: center;
+            padding: 20px;
+        }
+        #players {
+            margin-top: 20px;
+            background: #f3f3f3;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .player {
+            padding: 6px;
+            font-size: 18px;
+            border-bottom: 1px solid #ccc;
+        }
+    </style>
 </head>
 <body>
-  <h1>Mini App Mafia</h1>
 
-  <p id="user-info">Loading...</p>
+    <h2>🎭 لابی بازی مافیا</h2>
+    <p>در انتظار بازیکنان دیگر...</p>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <div id="players"></div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();  // باز کردن صفحه
 
-    const user = tg.initDataUnsafe?.user;
+        const socket = io();
 
-    if (user) {
-      document.getElementById("user-info").innerText =
-        "سلام " + user.first_name + " 👋";
-    } else {
-      document.getElementById("user-info").innerText =
-        "کاربر پیدا نشد!";
-    }
-  </script>
+        let playerName = "بازیکن";
+
+        // اگر نام تلگرام موجود بود
+        if (tg.initDataUnsafe?.user?.first_name) {
+            playerName = tg.initDataUnsafe.user.first_name;
+        } else {
+            playerName = "بازیکن مهمان";
+        }
+
+        // ارسال نام بازیکن به سرور
+        socket.emit("join", playerName);
+
+        // دریافت لیست جدید بازیکنان
+        socket.on("playersUpdate", (players) => {
+            const div = document.getElementById("players");
+            div.innerHTML = "";
+            players.forEach(p => {
+                const item = document.createElement("div");
+                item.className = "player";
+                item.innerText = p;
+                div.appendChild(item);
+            });
+        });
+    </script>
+
 </body>
 </html>
