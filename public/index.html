@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini App Mafia</title>
+</head>
+<body>
+  <h1>Mini App Mafia</h1>
+
+  <p id="user-info">Loading...</p>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+
+    if (user) {
+      document.getElementById("user-info").innerText =
+        "سلام " + user.first_name + " 👋";
+    } else {
+      document.getElementById("user-info").innerText =
+        "کاربر پیدا نشد!";
+    }
+  </script>
+</body>
+</html>
